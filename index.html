@@ -1,1 +1,64 @@
-<!DOCTYPE html><html lang="hu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Anna app</title><link rel="icon" href="icons/favicon-32.png"></head><body style="margin:0;background:#222226;color:#C2C2CA;font-family:system-ui,sans-serif;display:flex;min-height:100vh;align-items:center;justify-content:center"><p>Anna app – a használatához a saját telepítő linkedre van szükség.</p></body></html>
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Anna napi terv</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Anna">
+<meta name="theme-color" content="#222226">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="../icons/favicon-32.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+  body { margin: 0; min-height: 100vh; background: #222226; color: #F4F4F5; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; display: flex; align-items: center; justify-content: center; }
+  main { max-width: 360px; padding: 32px 24px; text-align: center; }
+  img { width: 112px; height: 112px; border-radius: 26px; }
+  h1 { font-size: 24px; margin: 16px 0 8px; }
+  p { color: #C2C2CA; line-height: 1.5; }
+  ol { text-align: left; color: #E4E4E7; line-height: 1.6; padding-left: 20px; }
+  a.btn { display: inline-block; margin-top: 16px; padding: 14px 22px; border-radius: 12px; background: #FF8FB8; color: #1C1C20; font-weight: 800; text-decoration: none; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<main>
+  <img src="../icons/icon-192.png" alt="">
+  <div id="loading"><h1>Anna napi terv</h1><p>Megnyitás…</p></div>
+  <div id="setup" class="hidden">
+    <h1>Kész, a link elmentve!</h1>
+    <p>Most add hozzá ezt az oldalt a kezdőképernyőhöz, így ikonnal nyílik:</p>
+    <ol>
+      <li><b>iPhone (Safari):</b> Megosztás gomb › „Főképernyőhöz adás”</li>
+      <li><b>Android (Chrome):</b> ⋮ menü › „Hozzáadás a kezdőképernyőhöz”</li>
+    </ol>
+    <a class="btn" id="open" href="#">Megnyitás most</a>
+  </div>
+  <div id="missing" class="hidden">
+    <h1>Hiányzik a kulcs</h1>
+    <p>Nyisd meg egyszer a teljes telepítő linket (a végén k=…), utána ez az ikon már magától működik.</p>
+  </div>
+</main>
+<script>
+  // The Apps Script web app address (not secret on its own: it refuses requests without a key).
+  var EXEC = 'https://script.google.com/macros/s/AKfycbztUVFpyBd8ZwNqlA8RNrmr0rAlG3daOiHc7H6DuXpJfZTY1TFkVWORPIQM7hq483G-/exec';
+  var PARAM = 'k', STORE = 'annaApp.k';
+  function target(key, test) { return EXEC + '?' + PARAM + '=' + encodeURIComponent(key) + (test ? '&teszt=1' : ''); }
+  function show(id) { ['loading', 'setup', 'missing'].forEach(function (x) { document.getElementById(x).classList.toggle('hidden', x !== id); }); }
+  var q = new URLSearchParams(location.search), key = q.get(PARAM), test = q.get('teszt') === '1';
+  // Opened from the home-screen icon? (iPhone keeps a separate storage there, so the key must stay in the address)
+  var standalone = window.navigator.standalone === true || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+  var stored = null;
+  try { stored = localStorage.getItem(STORE); } catch (e) {}
+  if (key) {
+    try { localStorage.setItem(STORE, key); localStorage.setItem(STORE + '.teszt', test ? '1' : ''); } catch (e) {}
+    if (standalone || stored === key) location.replace(target(key, test));
+    else { document.getElementById('open').href = target(key, test); show('setup'); }
+  } else if (stored) {
+    var t = false; try { t = localStorage.getItem(STORE + '.teszt') === '1'; } catch (e) {}
+    location.replace(target(stored, t));
+  } else show('missing');
+</script>
+</body>
+</html>
