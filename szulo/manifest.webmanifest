@@ -1,6 +1,6 @@
 {
-  "name": "Anna – szülői nézet",
-  "short_name": "Anna szülő",
+  "name": "AnnaApp – szülői nézet",
+  "short_name": "AnnaApp szülő",
   "scope": "./",
   "display": "standalone",
   "background_color": "#222226",
