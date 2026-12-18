@@ -53,7 +53,9 @@
   try { stored = localStorage.getItem(STORE); } catch (e) {}
   if (key) {
     try { localStorage.setItem(STORE, key); localStorage.setItem(STORE + '.teszt', test ? '1' : ''); } catch (e) {}
-    if (standalone || stored === key) location.replace(target(key, test));
+    // In the browser: always show the setup screen, so the page can be added to the home screen.
+    // From the home-screen icon: go straight to the app.
+    if (standalone) location.replace(target(key, test));
     else { document.getElementById('open').href = target(key, test); show('setup'); }
   } else if (stored) {
     var t = false; try { t = localStorage.getItem(STORE + '.teszt') === '1'; } catch (e) {}
