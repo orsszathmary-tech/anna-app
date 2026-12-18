@@ -1,9 +1,8 @@
 {
   "name": "Anna – szülői nézet",
   "short_name": "Anna szülő",
-  "start_url": "./",
   "scope": "./",
-  "display": "browser",
+  "display": "standalone",
   "background_color": "#222226",
   "theme_color": "#222226",
   "icons": [

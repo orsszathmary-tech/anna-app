@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Anna – szülői nézet</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Anna szülő">
 <meta name="theme-color" content="#222226">
 <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
@@ -44,25 +46,19 @@
   var PARAM = 'p', STORE = 'annaApp.p';
   function target(key, test) { return EXEC + '?' + PARAM + '=' + encodeURIComponent(key) + (test ? '&teszt=1' : ''); }
   function show(id) { ['loading', 'setup', 'missing'].forEach(function (x) { document.getElementById(x).classList.toggle('hidden', x !== id); }); }
-  var q = new URLSearchParams(location.search), key = q.get(PARAM);
-  try {
-    if (key) {
-      // First visit with the full link: remember the key on this phone, then clean the address
-      // so the home-screen shortcut is saved without the key in it.
-      var test = q.get('teszt') === '1';
-      localStorage.setItem(STORE, key);
-      localStorage.setItem(STORE + '.teszt', test ? '1' : '');
-      history.replaceState(null, '', location.pathname);
-      document.getElementById('open').href = target(key, test);
-      show('setup');
-    } else {
-      key = localStorage.getItem(STORE);
-      if (key) location.replace(target(key, localStorage.getItem(STORE + '.teszt') === '1'));
-      else show('missing');
-    }
-  } catch (e) {
-    if (key) location.replace(target(key, q.get('teszt') === '1')); else show('missing');
-  }
+  var q = new URLSearchParams(location.search), key = q.get(PARAM), test = q.get('teszt') === '1';
+  // Opened from the home-screen icon? (iPhone keeps a separate storage there, so the key must stay in the address)
+  var standalone = window.navigator.standalone === true || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+  var stored = null;
+  try { stored = localStorage.getItem(STORE); } catch (e) {}
+  if (key) {
+    try { localStorage.setItem(STORE, key); localStorage.setItem(STORE + '.teszt', test ? '1' : ''); } catch (e) {}
+    if (standalone || stored === key) location.replace(target(key, test));
+    else { document.getElementById('open').href = target(key, test); show('setup'); }
+  } else if (stored) {
+    var t = false; try { t = localStorage.getItem(STORE + '.teszt') === '1'; } catch (e) {}
+    location.replace(target(stored, t));
+  } else show('missing');
 </script>
 </body>
 </html>
