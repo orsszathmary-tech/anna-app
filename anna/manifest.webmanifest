@@ -1,6 +1,6 @@
 {
-  "name": "Anna napi terv",
-  "short_name": "Anna",
+  "name": "AnnaApp",
+  "short_name": "AnnaApp",
   "scope": "./",
   "display": "standalone",
   "background_color": "#222226",
